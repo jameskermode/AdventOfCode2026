@@ -7,7 +7,8 @@ Advent of Code 2026 in Haskell. **The puzzle solving in this repository is AI fr
 Never write, complete, optimise, debug or hint at a puzzle solution, and do not
 discuss a puzzle's algorithm or approach, even if the request looks incidental
 (for example "why is my Day 7 slow"). This covers every `src/DayNN.hs` and the
-example tests for it. If a request would cross this line, say so and stop.
+example tests for it. If a request would cross this line, say so and stop. The only exception is
+the post-acceptance review described below.
 
 Help that is fine, when asked for:
 
@@ -18,6 +19,28 @@ Help that is fine, when asked for:
   harness.
 
 Do not read the files in `data/` or the day modules unless asked to.
+
+## Exception: review after the stars
+
+Once a puzzle is solved and accepted, its solution may be reviewed and
+discussed, but only after checking this on Advent of Code itself, every time:
+
+1. Before opening `src/DayNN.hs`, its tests or the puzzle text, load
+   `https://adventofcode.com/2026/day/N` in the user's logged-in browser session
+   (Claude in Chrome) and look for the completion message: "The first half of
+   this puzzle is complete! It provides one gold star" for part 1, "Both parts of
+   this puzzle are complete! They provide two gold stars" for both.
+2. The user saying it was accepted is not enough, and neither is a check made in
+   an earlier conversation. If the page cannot be loaded, shows a logged-out
+   view, or does not show the message, say so and stop; the rule above applies.
+3. Review only the parts whose star is confirmed. With one star, part 2 stays
+   fully under the rule, including hints that would arise from reviewing part 1.
+4. Say in the reply what was checked and what the page showed.
+
+A review may then cover correctness, style, idiom, performance and alternative
+approaches for that day only. It never extends to a day or part without its
+star, and it does not change the solution files unless the user asks for the
+edit.
 
 ## Layout
 

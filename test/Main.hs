@@ -1,18 +1,22 @@
 module Main (main) where
 
-import AoC (inputPath)
+import AoC (Solution (part1, part2), inputPath, testInputPath)
 import Data.Map.Strict qualified as Map
 import Days (days)
+import Run (testInput)
 import Test.Tasty (TestTree, defaultMain, testGroup)
-import Test.Tasty.HUnit (testCase, (@?=))
+import Test.Tasty.HUnit (assertFailure, testCase, (@?=))
 
 main :: IO ()
 main = defaultMain tests
 
--- Add a group per day with the worked examples from the puzzle text, e.g.
+-- Add a group per day with the answers the puzzle text gives for its worked
+-- example. The example itself is read from @data/NN-test.txt@, and the day is
+-- looked up in the table in @src/Days.hs@, so a new day needs one line here:
 --
--- > testGroup "Day 1"
--- >   [ testCase "part 1 example" $ Day01.part1 example01 @?= "42" ]
+-- > testGroup "Day 2" [part1Example 2 "42"]
+--
+-- and @part2Example 2 "..."@ once part 2 is unlocked.
 tests :: TestTree
 tests =
   testGroup
@@ -21,5 +25,23 @@ tests =
         "plumbing"
         [ testCase "input path is zero padded" $ inputPath 1 @?= "data/01.txt",
           testCase "day 1 is registered" $ Map.member 1 days @?= True
-        ]
+        ],
+      testGroup "Day 1" [part1Example 1 "186276", part2Example 1 "193050"]
     ]
+
+-- | Part 1 of a day gives this answer on its worked example.
+part1Example :: Int -> String -> TestTree
+part1Example = example "part 1" part1
+
+-- | Part 2 of a day gives this answer on its worked example.
+part2Example :: Int -> String -> TestTree
+part2Example = example "part 2" part2
+
+example :: String -> (Solution -> String -> String) -> Int -> String -> TestTree
+example name part day expected =
+  testCase (name <> " example (" <> testInputPath day <> ")") $
+    case Map.lookup day days of
+      Nothing -> assertFailure ("day " <> show day <> " is not in the table in src/Days.hs")
+      Just solution -> do
+        text <- testInput day
+        part solution text @?= expected

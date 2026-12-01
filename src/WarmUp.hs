@@ -7,10 +7,10 @@ solution :: Solution
 solution = Solution part1 part2
 
 moves :: String -> [Int]
-moves s = [ sign dir * read dist | dir : dist <- lines s]
-    where
-        sign 'L' = -1
-        sign _ = 1
+moves s = [sign dir * read dist | dir : dist <- lines s]
+  where
+    sign 'L' = -1
+    sign _ = 1
 
 -- | Break each move into steps of one click.
 clicks :: [Int] -> [Int]
