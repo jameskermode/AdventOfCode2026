@@ -6,11 +6,13 @@ import AoC (Solution)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Day01 qualified
+import Day02 qualified
 import WarmUp qualified
 
 days :: Map Int Solution
 days =
   Map.fromList
     [ (0, WarmUp.solution),
-      (1, Day01.solution)
+      (1, Day01.solution),
+      (2, Day02.solution)
     ]

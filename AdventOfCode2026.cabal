@@ -35,6 +35,7 @@ library
         AoC
         Days
         Day01
+        Day02
         WarmUp
 
 executable AdventOfCode2026

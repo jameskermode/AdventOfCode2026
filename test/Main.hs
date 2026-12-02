@@ -2,6 +2,7 @@ module Main (main) where
 
 import AoC (Solution (part1, part2), inputPath, testInputPath)
 import Data.Map.Strict qualified as Map
+import Day02 qualified
 import Days (days)
 import Run (testInput)
 import Test.Tasty (TestTree, defaultMain, testGroup)
@@ -26,7 +27,27 @@ tests =
         [ testCase "input path is zero padded" $ inputPath 1 @?= "data/01.txt",
           testCase "day 1 is registered" $ Map.member 1 days @?= True
         ],
-      testGroup "Day 1" [part1Example 1 "186276", part2Example 1 "193050"]
+      testGroup "Day 1" [part1Example 1 "186276", part2Example 1 "193050"],
+      testGroup
+        "Day 2"
+        ( [ testCase ("part 1 on " <> program) $ Day02.part1 (program <> "\n") @?= expected
+          | (program, expected) <-
+              [ ("obbvb", "16"),
+                ("roygbv", "11"),
+                ("vbgyor", "30"),
+                ("vvvvvv", "35")
+              ]
+          ]
+            <> [ testCase (name <> " on " <> program) $ part (program <> "\n") @?= expected
+               | (name, part) <- [("part 2", Day02.part2), ("greedy part 2", Day02.greedyPart2)],
+                 (program, expected) <-
+                   [ ("rybryb", "32"),
+                     ("vrvbvg", "33"),
+                     ("groovyyoyo", "55"),
+                     ("roygbvroygbvroygbv", "103")
+                   ]
+               ]
+        )
     ]
 
 -- | Part 1 of a day gives this answer on its worked example.
