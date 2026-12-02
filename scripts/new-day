@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Set up the plumbing for a new Advent of Code day.
+
+    scripts/new-day            # the day after the last src/DayNN.hs
+    scripts/new-day 7          # a specific day
+    scripts/new-day 7 --no-fetch
+
+It creates src/DayNN.hs from a stub, registers the module in the .cabal file,
+src/Days.hs and test/Main.hs, and downloads data/NN.txt and data/NN-test.txt.
+Every step is skipped if it has already been done, so re-running is safe and
+never overwrites a solution or re-downloads an input.
+
+Downloading the input needs your adventofcode.com session cookie, either in
+$AOC_SESSION or in ~/.config/aoc/session (chmod 600). Set $AOC_USER_AGENT to
+something that identifies you, as the site asks of automated clients.
+"""
+
+import argparse
+import datetime as dt
+import html
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+YEAR = 2026
+ROOT = Path(__file__).resolve().parent.parent
+SESSION_FILE = Path.home() / ".config" / "aoc" / "session"
+
+STUB = """module Day{nn} where
+
+import AoC (Solution (Solution))
+
+solution :: Solution
+solution = Solution part1 part2
+
+part1 :: String -> String
+part1 _ = "Not implemented yet"
+
+part2 :: String -> String
+part2 _ = "Not implemented yet"
+"""
+
+
+def say(msg):
+    print(f"  {msg}")
+
+
+def edit(path, marker, transform):
+    """Apply transform to a file unless marker is already in it."""
+    text = path.read_text()
+    rel = path.relative_to(ROOT)
+    if marker in text:
+        say(f"{rel}: already has {marker.strip()}")
+        return False
+    new = transform(text)
+    if new == text:
+        sys.exit(f"{rel}: could not find where to add {marker.strip()}; edit it by hand")
+    path.write_text(new)
+    say(f"{rel}: added {marker.strip()}")
+    return True
+
+
+def after_last(pattern, addition):
+    """Insert addition after the last line matching pattern."""
+
+    def transform(text):
+        matches = list(re.finditer(pattern, text, flags=re.M))
+        if not matches:
+            return text
+        end = matches[-1].end()
+        return text[:end] + "\n" + addition + text[end:]
+
+    return transform
+
+
+def append_to_list(anchor, element):
+    """Add element to the 4-space-indented list that follows anchor."""
+
+    def transform(text):
+        start = text.find(anchor)
+        close = text.find("\n    ]", start)
+        if start < 0 or close < 0:
+            return text
+        return text[:close] + ",\n      " + element + text[close:]
+
+    return transform
+
+
+def scaffold(day):
+    nn = f"{day:02d}"
+    module = f"Day{nn}"
+    changed = []
+
+    source = ROOT / "src" / f"{module}.hs"
+    if source.exists():
+        say(f"src/{module}.hs: already exists")
+    else:
+        source.write_text(STUB.format(nn=nn))
+        say(f"src/{module}.hs: created")
+
+    cabal = next(ROOT.glob("*.cabal"))
+    edit(cabal, f" {module}\n", after_last(r"^        Day\d\d$", f"        {module}"))
+
+    days = ROOT / "src" / "Days.hs"
+    if edit(days, f"import {module} qualified", after_last(r"^import Day\d\d qualified$", f"import {module} qualified")):
+        changed.append(days)
+    if edit(days, f"{module}.solution", append_to_list("Map.fromList", f"({day}, {module}.solution)")):
+        changed.append(days)
+
+    tests = ROOT / "test" / "Main.hs"
+    if edit(tests, f'testGroup "Day {day}"', append_to_list("tests =", f'testGroup "Day {day}" []')):
+        changed.append(tests)
+
+    if changed and shutil.which("ormolu"):
+        subprocess.run(["ormolu", "--mode", "inplace", *sorted(set(map(str, changed)))], check=True)
+
+
+def session():
+    token = os.environ.get("AOC_SESSION", "").strip()
+    if not token and SESSION_FILE.exists():
+        if SESSION_FILE.stat().st_mode & 0o077:
+            sys.exit(f"{SESSION_FILE} is readable by others; chmod 600 it first")
+        token = SESSION_FILE.read_text().strip()
+    return token
+
+
+def get(url, token):
+    agent = os.environ.get("AOC_USER_AGENT", "AdventOfCode2026 scripts/new-day")
+    request = urllib.request.Request(url, headers={"User-Agent": agent})
+    if token:
+        request.add_header("Cookie", f"session={token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read().decode()
+
+
+def first_example(page):
+    """The first <pre><code> block of the puzzle text: usually the example."""
+    match = re.search(r"<pre><code>(.*?)</code></pre>", page, flags=re.S)
+    return html.unescape(re.sub(r"<[^>]+>", "", match.group(1))) if match else None
+
+
+def fetch(day):
+    nn = f"{day:02d}"
+    data = ROOT / "data"
+    data.mkdir(exist_ok=True)
+    unlock = dt.datetime(YEAR, 12, day, 5, tzinfo=dt.timezone.utc)
+    if dt.datetime.now(dt.timezone.utc) < unlock:
+        say(f"day {day} unlocks at {unlock:%Y-%m-%d %H:%M} UTC; nothing fetched")
+        return
+    token = session()
+    base = f"https://adventofcode.com/{YEAR}/day/{day}"
+
+    target = data / f"{nn}.txt"
+    if target.exists():
+        say(f"data/{nn}.txt: already exists")
+    elif not token:
+        say(f"data/{nn}.txt: no session cookie in $AOC_SESSION or {SESSION_FILE}; skipped")
+    else:
+        try:
+            target.write_text(get(base + "/input", token))
+            say(f"data/{nn}.txt: downloaded")
+        except urllib.error.HTTPError as err:
+            say(f"data/{nn}.txt: HTTP {err.code} (expired session cookie?); skipped")
+
+    target = data / f"{nn}-test.txt"
+    if target.exists():
+        say(f"data/{nn}-test.txt: already exists")
+    else:
+        try:
+            example = first_example(get(base, token))
+        except urllib.error.HTTPError as err:
+            say(f"data/{nn}-test.txt: HTTP {err.code}; skipped")
+            return
+        if example is None:
+            say(f"data/{nn}-test.txt: no example block found; save it by hand")
+        else:
+            target.write_text(example)
+            lines = example.count("\n")
+            say(f"data/{nn}-test.txt: saved the first code block ({lines} lines) - CHECK it is the example")
+
+
+def next_day():
+    existing = [int(p.stem[3:]) for p in (ROOT / "src").glob("Day[0-9][0-9].hs")]
+    return max(existing, default=0) + 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("day", nargs="?", type=int, help="day number (default: next)")
+    parser.add_argument("--no-fetch", action="store_true", help="do not download anything")
+    args = parser.parse_args()
+    day = args.day if args.day is not None else next_day()
+    if not 1 <= day <= 25:
+        parser.error(f"day {day} is out of range")
+
+    print(f"Day {day}:")
+    scaffold(day)
+    if not args.no_fetch:
+        fetch(day)
+
+
+if __name__ == "__main__":
+    main()

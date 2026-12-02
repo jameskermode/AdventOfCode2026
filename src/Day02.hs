@@ -10,7 +10,7 @@ solution = Solution part1 part2
 parse :: String -> String
 parse = takeWhile (/= '\n')
 
-idx:: Char -> Int
+idx :: Char -> Int
 idx c = fromJust (elemIndex c "roygbv")
 
 dist :: Char -> Char -> Int

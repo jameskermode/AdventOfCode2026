@@ -15,7 +15,7 @@ Help that is fine, when asked for:
 - build, cabal, GHC, HLS, hlint, ormolu and git problems;
 - general Haskell language and library questions, answered without reference to
   the puzzle (explain what a type error means; do not rewrite the solution);
-- the shared plumbing in `src/AoC.hs`, `src/Days.hs`, `src/Run.hs`, `app/Main.hs` and the test
+- the shared plumbing in `src/AoC.hs`, `src/Days.hs`, `src/Run.hs`, `app/Main.hs`, `scripts/` and the test
   harness.
 
 Do not read the files in `data/` or the day modules unless asked to.
@@ -69,6 +69,12 @@ ormolu --mode inplace $(git ls-files '*.hs')
 ```
 
 ## Adding a day
+
+`scripts/new-day [N] [--no-fetch]` does all of this (N defaults to the day after
+the last `src/DayNN.hs`); it skips anything already present. Downloading the
+input needs the session cookie in `$AOC_SESSION` or `~/.config/aoc/session`.
+The worked example it saves is the first code block of the puzzle text, which
+is a guess to be checked. By hand:
 
 1. Copy `src/Day01.hs` to `src/DayNN.hs` and rename the module.
 2. Add `DayNN` to `exposed-modules` in `AdventOfCode2026.cabal`.
