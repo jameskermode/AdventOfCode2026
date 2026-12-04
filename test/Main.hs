@@ -3,6 +3,7 @@ module Main (main) where
 import AoC (Solution (part1, part2), inputPath, testInputPath)
 import Data.Map.Strict qualified as Map
 import Day02 qualified
+import Day03 qualified
 import Days (days)
 import Run (testInput)
 import Test.Tasty (TestTree, defaultMain, testGroup)
@@ -47,8 +48,42 @@ tests =
                      ("roygbvroygbvroygbv", "103")
                    ]
                ]
+        ),
+      testGroup
+        "Day 3"
+        ( [ testCase ("part " <> show n <> " map " <> show i <> " has " <> expected <> " squares") $
+              part (unlines grid) @?= expected
+          | (n, part, cases) <- [(1 :: Int, Day03.part1, day3Part1), (2, Day03.part2, day3Part2)],
+            (i, (grid, expected)) <- zip [1 :: Int ..] cases
+          ]
         )
     ]
+
+-- | The example maps from the Day 3 puzzle text, with the number of squares
+-- each contains.
+day3Part1, day3Part2 :: [([String], String)]
+day3Part1 =
+  [ (["#...#", ".....", ".....", ".....", "#...#"], "1"),
+    ([".#..#", ".....", ".....", ".#..#", "....."], "1"),
+    ([".....", ".....", ".##..", ".##..", "....."], "1"),
+    (["#.###", ".##.#", "##.##", ".#.#.", ".##.#"], "1"),
+    (["#..#", ".##.", ".##.", "#..#"], "2"),
+    (["#...#", ".....", "..#.#", ".....", "#.#.#"], "2"),
+    (["#...#..", ".......", "..#...#", ".......", "#...#..", ".......", "..#...#"], "2"),
+    ([".##..", ".##.#", ".....", "#.##.", "..##."], "2"),
+    (["#.#.#", ".....", "#.#.#", ".....", "#.#.#"], "5"),
+    (replicate 5 "#####", "30")
+  ]
+day3Part2 =
+  [ (["#...#", ".....", ".....", ".....", "#...#"], "1"),
+    ([".#...", "....#", ".....", "#....", "...#."], "1"),
+    (["..#..", ".....", "#...#", ".....", "..#.."], "1"),
+    (["....#..", ".......", "#......", ".......", "......#", ".......", "..#...."], "1"),
+    (["#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"], "6"),
+    (["..#....", "....#..", ".#....#", "...#...", "#....#.", "..#....", "....#.."], "6"),
+    (["#.###", ".##.#", "##.##", ".#.#.", ".##.#"], "5"),
+    (replicate 7 "#######", "196")
+  ]
 
 -- | Part 1 of a day gives this answer on its worked example.
 part1Example :: Int -> String -> TestTree

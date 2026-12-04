@@ -36,6 +36,7 @@ library
         Days
         Day01
         Day02
+        Day03
         WarmUp
 
 executable AdventOfCode2026
