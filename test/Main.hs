@@ -69,7 +69,7 @@ tests =
                    Day04.part2 (unlines day4Part2) @?= "16"
                ]
         ),
-      testGroup "Day 5" [],
+      testGroup "Day 5" [part1Example 5 "4268", part2Example 5 "35332647"],
       testGroup "Day 6" []
     ]
 
