@@ -1,7 +1,6 @@
 module Day04 where
 
 import AoC (Solution (Solution))
-import Data.List (nub)
 
 solution :: Solution
 solution = Solution part1 part2
@@ -14,7 +13,13 @@ groups:: Int -> [a] -> [[a]]
 groups n xs = [every n (drop i xs) | i <- [0..(n-1)]]
 
 instructions:: String -> Int
-instructions s = head [ n | n <- [1..length s],  all (\g -> length (nub g) <= 1) (map (filter(/='?')) (groups n s)) ]
+instructions s = case [ n | n <- [1..length s],  all consistent (groups n s)] of
+    n : _ -> n
+    [] -> 0
+    where
+        consistent g = case filter(/='?') g of
+            [] -> True
+            (c : cs) -> all (== c) cs
 
 part1 :: String -> String
 part1 = show . sum . map instructions . lines

@@ -4,6 +4,7 @@ import AoC (Solution (part1, part2), inputPath, testInputPath)
 import Data.Map.Strict qualified as Map
 import Day02 qualified
 import Day03 qualified
+import Day04 qualified
 import Days (days)
 import Run (testInput)
 import Test.Tasty (TestTree, defaultMain, testGroup)
@@ -56,7 +57,20 @@ tests =
           | (n, part, cases) <- [(1 :: Int, Day03.part1, day3Part1), (2, Day03.part2, day3Part2)],
             (i, (grid, expected)) <- zip [1 :: Int ..] cases
           ]
-        )
+        ),
+      testGroup
+        "Day 4"
+        ( [ testCase ("part 1 on " <> barcode) $ Day04.part1 (barcode <> "\n") @?= expected
+          | (barcode, expected) <- day4Part1
+          ]
+            <> [ testCase "part 1 on the whole list" $
+                   Day04.part1 (unlines (map fst day4Part1)) @?= "16",
+                 testCase "part 2 on the joined document" $
+                   Day04.part2 (unlines day4Part2) @?= "16"
+               ]
+        ),
+      testGroup "Day 5" [],
+      testGroup "Day 6" []
     ]
 
 -- | The example maps from the Day 3 puzzle text, with the number of squares
@@ -83,6 +97,38 @@ day3Part2 =
     (["..#....", "....#..", ".#....#", "...#...", "#....#.", "..#....", "....#.."], "6"),
     (["#.###", ".##.#", "##.##", ".#.#.", ".##.#"], "5"),
     (replicate 7 "#######", "196")
+  ]
+
+-- | The example barcodes from the Day 4 puzzle text, with the fewest
+-- instructions that reprint each.
+day4Part1 :: [(String, String)]
+day4Part1 =
+  [ ("rgbrgbrgbr", "3"),
+    ("?rv", "2"),
+    ("o??v???y", "5"),
+    ("??bg?v??", "4"),
+    ("??b?????", "1"),
+    ("???", "1")
+  ]
+
+-- | The example document from part 2 of Day 4, which is one barcode once its
+-- newlines are removed.
+day4Part2 :: [String]
+day4Part2 =
+  [ "rro??",
+    "?g",
+    "?g???",
+    "??r?????",
+    "??g?",
+    "??",
+    "yy?v?o",
+    "???v",
+    "b?g??",
+    "?y??v?or",
+    "????r?o",
+    "??",
+    "?????",
+    "?r??v?r"
   ]
 
 -- | Part 1 of a day gives this answer on its worked example.
